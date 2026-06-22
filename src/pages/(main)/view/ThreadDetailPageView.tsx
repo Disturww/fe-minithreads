@@ -153,6 +153,14 @@ export const ThreadDetailPage: React.FC = () => {
                 {thread.view_count || 0} times
               </span>
             </span>
+            {thread.category && (
+              <span className="flex items-center gap-1">
+                Category{" "}
+                <span className="bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full font-medium">
+                  {thread.category.name}
+                </span>
+              </span>
+            )}
           </div>
         </div>
 

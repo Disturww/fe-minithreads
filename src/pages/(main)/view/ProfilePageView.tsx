@@ -6,6 +6,7 @@ import { Button } from "../../../components/common/Button";
 import { RoleBadge } from "../../../components/common/RoleBadge";
 import { ThreadCard } from "../../../components/ThreadCard";
 import { useProfilePage } from "../logic/ProfilePage";
+import { FollowListModal } from "../../../components/common/FollowListModal";
 import { HiUser, HiCamera, HiX, HiBookmark, HiCollection, HiSearch, HiHeart, HiPencilAlt } from "react-icons/hi";
 import { resolveAvatarUrl } from "../../../utils/constants";
 import { Footer } from "../../../components/Footer";
@@ -36,6 +37,7 @@ export const ProfilePage: React.FC = () => {
   } = useProfilePage();
 
   const [activeTab, setActiveTab] = useState<"threads" | "bookmarks" | "liked">("threads");
+  const [followModal, setFollowModal] = useState<'followers' | 'following' | null>(null);
 
   // ── Bookmarks query ──
   const { data: bookmarks = [], isLoading: isLoadingBookmarks } = useQuery({
@@ -134,14 +136,27 @@ export const ProfilePage: React.FC = () => {
           {/* Stats */}
           <div style={{ display: "flex", justifyContent: "center", gap: "3rem", marginBottom: "2rem", padding: "1rem 0", borderTop: "1px solid #2a2a2a", borderBottom: "1px solid #2a2a2a" }}>
             {[
-              { label: "Reputation", value: reputation.toLocaleString() },
-              { label: "Threads", value: myThreads.length },
-              { label: "Followers", value: authUser.followers_count ?? 0 },
-              { label: "Following", value: authUser.following_count ?? 0 },
+              { label: "Reputation", value: reputation.toLocaleString(), onClick: undefined },
+              { label: "Threads", value: myThreads.length, onClick: undefined },
+              { label: "Followers", value: authUser.followers_count ?? 0, onClick: () => setFollowModal('followers') },
+              { label: "Following", value: authUser.following_count ?? 0, onClick: () => setFollowModal('following') },
             ].map((stat) => (
-              <div key={stat.label} style={{ textAlign: "center" }}>
+              <div
+                key={stat.label}
+                style={{ textAlign: "center", cursor: stat.onClick ? 'pointer' : 'default' }}
+                onClick={stat.onClick}
+              >
                 <div style={{ fontSize: "1.25rem", fontWeight: "bold", color: "#818cf8" }}>{stat.value}</div>
-                <div style={{ fontSize: "0.7rem", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{stat.label}</div>
+                <div style={{
+                  fontSize: "0.7rem",
+                  color: stat.onClick ? "var(--foreground)" : "var(--muted-foreground)",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  textDecoration: stat.onClick ? "underline" : "none",
+                  textUnderlineOffset: "3px",
+                }}>
+                  {stat.label}
+                </div>
               </div>
             ))}
           </div>
@@ -295,6 +310,13 @@ export const ProfilePage: React.FC = () => {
           )}
         </div>
       </main>
+
+      <FollowListModal
+        isOpen={followModal !== null}
+        onClose={() => setFollowModal(null)}
+        username={authUser.username}
+        type={followModal ?? 'followers'}
+      />
 
       {/* ── Edit Profile Modal ── */}
       {isEditOpen && (

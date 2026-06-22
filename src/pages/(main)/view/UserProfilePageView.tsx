@@ -4,6 +4,7 @@ import { RoleBadge } from "../../../components/common/RoleBadge";
 import { ThreadCard } from "../../../components/ThreadCard";
 import { useUserProfilePage } from "../logic/UserProfilePage";
 import { ReportModal } from "../../../components/common/ReportModal";
+import { FollowListModal } from "../../../components/common/FollowListModal";
 import { HiUser, HiUserAdd, HiUserRemove } from "react-icons/hi";
 import { resolveAvatarUrl } from "../../../utils/constants";
 import { Skeleton } from "../../../components/ui/skeleton";
@@ -30,6 +31,7 @@ export const UserProfilePage: React.FC = () => {
   } = useUserProfilePage();
 
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [followModal, setFollowModal] = useState<'followers' | 'following' | null>(null);
 
   if (isLoading)
     return (
@@ -338,19 +340,25 @@ export const UserProfilePage: React.FC = () => {
                 Threads
               </div>
             </div>
-            <div style={{ textAlign: "center" }}>
+            <div
+              style={{ textAlign: "center", cursor: "pointer" }}
+              onClick={() => setFollowModal('followers')}
+            >
               <div style={{ fontSize: "1.25rem", fontWeight: "bold", color: "#818cf8" }}>
                 {followersCount}
               </div>
-              <div style={{ fontSize: "0.7rem", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              <div style={{ fontSize: "0.7rem", color: "var(--foreground)", textTransform: "uppercase", letterSpacing: "0.05em", textDecoration: "underline", textUnderlineOffset: "3px" }}>
                 Followers
               </div>
             </div>
-            <div style={{ textAlign: "center" }}>
+            <div
+              style={{ textAlign: "center", cursor: "pointer" }}
+              onClick={() => setFollowModal('following')}
+            >
               <div style={{ fontSize: "1.25rem", fontWeight: "bold", color: "#818cf8" }}>
                 {user.following_count ?? 0}
               </div>
-              <div style={{ fontSize: "0.7rem", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              <div style={{ fontSize: "0.7rem", color: "var(--foreground)", textTransform: "uppercase", letterSpacing: "0.05em", textDecoration: "underline", textUnderlineOffset: "3px" }}>
                 Following
               </div>
             </div>
@@ -381,6 +389,13 @@ export const UserProfilePage: React.FC = () => {
           )}
         </div>
       </main>
+
+      <FollowListModal
+        isOpen={followModal !== null}
+        onClose={() => setFollowModal(null)}
+        username={user.username}
+        type={followModal ?? 'followers'}
+      />
 
       <ReportModal
         isOpen={isReportOpen}

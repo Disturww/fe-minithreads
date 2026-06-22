@@ -53,6 +53,16 @@ export const userService = {
     return { is_following, message: response.message ?? '' };
   },
 
+  getFollowers: async (username: string): Promise<User[]> => {
+    const response = await api.get<{ success: boolean; data: User[] }>(`/users/${encodeURIComponent(username)}/followers`);
+    return response.data;
+  },
+
+  getFollowing: async (username: string): Promise<User[]> => {
+    const response = await api.get<{ success: boolean; data: User[] }>(`/users/${encodeURIComponent(username)}/following`);
+    return response.data;
+  },
+
   /**
    * ADMIN ONLY: Ubah role/level user lain.
    * PUT /api/admin/users/{id}/assign-role
